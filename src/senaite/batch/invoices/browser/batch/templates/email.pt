@@ -121,6 +121,7 @@
                   <a href="#"
                      class="report-link"
                      target="_blank"
+                     tal:attributes="href string:${report/obj/absolute_url}/@@download/invoice_pdf"
                     >
                     <img tal:attributes="alt report/filename;
                                          title string:${report/filename}(${report/filesize})"

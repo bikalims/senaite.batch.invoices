@@ -42,7 +42,6 @@ class SimpleTestLayer(PloneSandboxLayer):
         import senaite.app.listing
         import senaite.impress
         import senaite.app.spotlight
-        import senaite.api
         import senaite.batch.invoices
 
         # Load ZCML
@@ -51,7 +50,6 @@ class SimpleTestLayer(PloneSandboxLayer):
         self.loadZCML(package=senaite.app.listing)
         self.loadZCML(package=senaite.impress)
         self.loadZCML(package=senaite.app.spotlight)
-        self.loadZCML(package=senaite.api)
         self.loadZCML(package=senaite.batch.invoices)
 
         # Install product and call its initialize() function

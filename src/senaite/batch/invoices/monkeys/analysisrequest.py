@@ -205,9 +205,8 @@ def ajax_submit(self):
 
 
 def transition_batch(context):
-    setup = api.get_setup()
-    schema = setup.Schema()
-    financials = schema['Financials'].getAccessor(setup)()
+    from senaite.batch.invoices.behaviors import get_invoice_settings
+    financials = get_invoice_settings().financials
     if financials:
         # transition batch
         # TODO: check for other conditions

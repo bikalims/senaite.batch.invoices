@@ -147,7 +147,7 @@ class ReportsListingView(ListingView):
         """Get the currency Symbol
         """
         locale = locales.getLocale("en")
-        setup = api.get_setup()
+        setup = api.get_senaite_setup()
         currency = setup.getCurrency()
         return locale.numbers.currencies[currency].symbol
 
@@ -155,7 +155,7 @@ class ReportsListingView(ListingView):
     def get_decimal_mark(self):
         """Returns the decimal mark
         """
-        setup = api.get_setup()
+        setup = api.get_senaite_setup()
         return setup.getDecimalMark()
 
     def format_price(self, price):

@@ -23,6 +23,7 @@ from zope.lifecycleevent import modified
 from bika.lims import api
 from bika.lims.utils.analysisrequest import create_analysisrequest as crar
 from senaite.batch.invoices import is_installed
+from senaite.batch.invoices.behaviors import get_invoice_settings
 
 
 def create_analysisrequest(client, request, values, analyses=None,
@@ -33,9 +34,7 @@ def create_analysisrequest(client, request, values, analyses=None,
     if not is_installed():
         return ar
 
-    setup = api.get_setup()
-    schema = setup.Schema()
-    financials = schema['Financials'].getAccessor(setup)()
+    financials = get_invoice_settings().financials
     if financials:
         ar.invoiced_state = "uninvoiced"
         modified(ar)

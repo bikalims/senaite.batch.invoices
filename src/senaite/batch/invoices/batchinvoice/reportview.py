@@ -140,7 +140,7 @@ class MultiReportView(MRV):
         """Get the currency Symbol
         """
         locale = locales.getLocale("en")
-        setup = api.get_setup()
+        setup = api.get_senaite_setup()
         currency = setup.getCurrency()
         return locale.numbers.currencies[currency].symbol
 
@@ -148,7 +148,7 @@ class MultiReportView(MRV):
     def get_decimal_mark(self):
         """Returns the decimal mark
         """
-        setup = api.get_setup()
+        setup = api.get_senaite_setup()
         return setup.getDecimalMark()
 
     def format_price(self, price):
@@ -235,10 +235,8 @@ class MultiReportView(MRV):
     def get_footer_text(self):
         """Returns the footer text from the setup
         """
-        setup = api.get_setup()
-        schema = setup.Schema()
-        footer = schema['InvoiceFooter'].getAccessor(setup)()
-        return footer
+        from senaite.batch.invoices.behaviors import get_invoice_settings, invoice_text
+        return invoice_text(get_invoice_settings().invoice_footer)
 
     def get_pages(self, options):
         if options.get("orientation", "") == "portrait":

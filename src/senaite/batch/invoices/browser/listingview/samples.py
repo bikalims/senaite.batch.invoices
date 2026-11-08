@@ -10,6 +10,7 @@ from senaite.app.listing.interfaces import IListingView
 from senaite.app.listing.interfaces import IListingViewAdapter
 from senaite.batch.invoices import _
 from senaite.batch.invoices import is_installed
+from senaite.batch.invoices.behaviors import get_invoice_settings
 
 
 class SamplesListingViewAdapter(object):
@@ -23,8 +24,7 @@ class SamplesListingViewAdapter(object):
     def before_render(self):
         if not is_installed():
             return
-        setup = api.get_setup()
-        finacials = setup.Schema()['Financials'].getAccessor(setup)()
+        finacials = get_invoice_settings().financials
         if finacials:
             invoice_allowed_states = ("sample_due", "sample_received")
             invoiced = {"id": "invoiced",

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<object name="Laboratory" meta_type="Dexterity FTI">
+  <property name="behaviors" purge="False">
+    <element value="senaite.batch.invoices.laboratory_billing" />
+  </property>
+</object>

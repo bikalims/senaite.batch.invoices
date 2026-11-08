@@ -13,6 +13,7 @@ from string import Template
 from zope.interface import implements
 from zope.lifecycleevent import modified
 from zope.publisher.interfaces import IPublishTraverse
+from ZODB.POSException import POSKeyError
 
 from bika.lims import api
 from bika.lims.api import mail as mailapi
@@ -22,6 +23,10 @@ from bika.lims.browser.publish.emailview import EmailView as EV
 
 from senaite.batch.invoices import _
 from senaite.batch.invoices import logger
+from senaite.batch.invoices.interfaces import IBatchInvoice
+from senaite.batch.invoices.behaviors import get_invoice_settings
+from senaite.batch.invoices.behaviors import LaboratoryBilling
+from senaite.batch.invoices.behaviors import invoice_text
 
 
 class EmailView(EV):
@@ -68,6 +73,22 @@ class EmailView(EV):
         return "{}/{}".format(
             api.get_url(self.context), endpoint)
 
+    @property
+    def laboratory(self):
+        """Resolve the laboratory without acquiring a request attribute."""
+        setup = api.get_senaite_setup()
+        laboratory = setup.get("laboratory")
+        if laboratory is None:
+            laboratory = api.get_bika_setup().get("laboratory")
+        return laboratory
+
+    def get_laboratory_billing_email(self):
+        """Read the DX laboratory billing address."""
+        laboratory = self.laboratory
+        if laboratory is None:
+            return ""
+        return LaboratoryBilling(laboratory).billing_email_address or ""
+
     def get_recipients_data(self, batches):
         """Recipients data to be used in the template
         """
@@ -76,9 +97,7 @@ class EmailView(EV):
             return []
 
         recipients = []
-        setup = api.get_setup()
-
-        send_copy_to = setup.Schema()['SendInvoiceCopiesTo'].getAccessor(setup)()
+        send_copy_to = get_invoice_settings().send_invoice_copies_to or []
         for copy in send_copy_to:
             if copy == "ClientInvoiceEAddr":
                 client = self.batches[0].getClient()
@@ -95,7 +114,7 @@ class EmailView(EV):
                     recipients.append(record)
 
             if copy == "LabAccEAddr":
-                lab_billing_email = self.laboratory.Schema()['BillingEmailAddress'].getAccessor(self.laboratory)()
+                lab_billing_email = self.get_laboratory_billing_email()
                 if lab_billing_email:
                     name = "Laboratory Billing email address <{}>".format(lab_billing_email)
                     address = mailapi.to_email_address(lab_billing_email, name=name)
@@ -155,10 +174,9 @@ class EmailView(EV):
     def get_report_data(self, report):
         """Report data to be used in the template
         """
-        # TODO: BUG
-        pdf = report.invoice_pdf
-        filesize = "{} Kb".format(pdf.getSize())
-        filename = "{}.pdf".format(report.id)
+        pdf = self.get_pdf(report)
+        filesize = "{} Kb".format(self.get_filesize(pdf))
+        filename = self.get_report_filename(report)
 
         return {
             "sample": report,
@@ -169,6 +187,22 @@ class EmailView(EV):
             "filesize": filesize,
             "filename": filename,
         }
+
+    def get_pdf(self, report):
+        """Return the invoice PDF used by the inherited size validation."""
+        return report.invoice_pdf
+
+    def get_report_filename(self, report):
+        return "{}.pdf".format(api.get_id(report))
+
+    def get_filesize(self, fileobj):
+        """Return KB for Dexterity blobs and legacy attachments."""
+        if IBatchInvoice.providedBy(fileobj):
+            fileobj = self.get_pdf(fileobj)
+        try:
+            return round(float(fileobj.getSize()) / 1024, 2)
+        except (POSKeyError, TypeError, AttributeError):
+            return super(EmailView, self).get_filesize(fileobj)
 
     @property
     def batch_id(self):
@@ -277,7 +311,8 @@ class EmailView(EV):
 
         if success:
             message = _(u"Message sent to {}".format(
-                ", ".join(self.email_recipients_and_responsibles)))
+                u", ".join(map(safe_unicode,
+                               self.email_recipients_and_responsibles))))
             self.add_status_message(message, "info")
         else:
             message = _("Failed to send Email(s)")
@@ -300,9 +335,7 @@ class EmailView(EV):
         if body is not None:
             return body
 
-        setup = api.get_setup()
-        schema = setup.Schema()
-        body = schema['InvoiceEmailBody'].getAccessor(setup)()
+        body = invoice_text(get_invoice_settings().invoice_email_body)
         if not body:
             return self.context.translate(_(self.email_template(self)))
 
@@ -327,11 +360,11 @@ class EmailView(EV):
         """
 
         # allow to add translation for initial template
-        template = self.context.translate(_(template))
+        template = self.context.translate(_(safe_unicode(template)))
         recipients = self.email_recipients_and_responsibles
         if template_context is None:
             template_context = {
-                "recipients": "<br/>".join(recipients),
+                "recipients": u"<br/>".join(map(safe_unicode, recipients)),
                 "batches": ",".join([b.getId() for b in self.batches]),
             }
 

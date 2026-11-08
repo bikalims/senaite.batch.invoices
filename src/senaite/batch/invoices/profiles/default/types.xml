@@ -3,6 +3,8 @@
  <property name="title">Controls available content types in senaite</property>
  <object name="BatchInvoice" meta_type="Dexterity FTI"/>
  <object name="BatchInvoices" meta_type="Dexterity FTI"/>
+ <object name="Setup" meta_type="Dexterity FTI"/>
+ <object name="Laboratory" meta_type="Dexterity FTI"/>
  <!-- -*- extra stuff goes here -*- -->
  <object name="Batch" meta_type="Factory-based Type Information with dynamic views"/>
  <object name="Client" meta_type="Factory-based Type Information with dynamic views"/>

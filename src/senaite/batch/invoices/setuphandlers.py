@@ -59,6 +59,8 @@ def post_install(portal_setup):
     setup_catalogs(portal)
     setup_id_formatting(portal)
     allow_batch_invoices_on_batch(portal)
+    from senaite.batch.invoices.upgrade.v01_00_002 import migrate_configuration
+    migrate_configuration(portal)
     logger.info("{} install handler [DONE]".format(PRODUCT_NAME.upper()))
 
 
@@ -81,7 +83,7 @@ def setup_id_formatting(portal, format=None):
             setup_id_formatting(portal, format=formatting)
         return
 
-    bs = portal.bika_setup
+    bs = portal.setup
     p_type = format.get("portal_type", None)
     if not p_type:
         return

@@ -11,4 +11,12 @@
      handler="senaite.batch.invoices.upgrade.v01_00_001.upgrade"
      profile="senaite.batch.invoices:default"/>
 
+ <genericsetup:upgradeStep
+     title="Move invoice configuration to Dexterity"
+     description="Enable DX setup and laboratory fields and preserve legacy values"
+     source="1.0.1"
+     destination="1.0.2"
+     handler=".v01_00_002.upgrade"
+     profile="senaite.batch.invoices:default"/>
+
 </configure>

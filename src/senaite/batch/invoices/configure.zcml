@@ -20,6 +20,19 @@
   <include package=".upgrade"/>
   <include package=".monkeys" />
   <include package=".catalog" />
+  <include package="plone.behavior" file="meta.zcml" />
+  <plone:behavior
+      name="senaite.batch.invoices.settings"
+      title="Batch invoicing settings"
+      provides=".behaviors.IInvoiceSettings"
+      factory=".behaviors.InvoiceSettings"
+      for="senaite.core.interfaces.ISetup" />
+  <plone:behavior
+      name="senaite.batch.invoices.laboratory_billing"
+      title="Laboratory billing email"
+      provides=".behaviors.ILaboratoryBilling"
+      factory=".behaviors.LaboratoryBilling"
+      for="senaite.core.interfaces.ILaboratory" />
   <!--
       <include package=".workflow"/>
   -->

@@ -106,7 +106,7 @@ class SuperModel(BaseModel):
 
     @property
     def scientific_notation(self):
-        setup = api.get_setup()
+        setup = api.get_senaite_setup()
         return int(setup.getScientificNotationReport())
 
     @property

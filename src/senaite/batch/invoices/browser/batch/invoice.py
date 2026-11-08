@@ -20,4 +20,4 @@ class BatchInvoiceView(PV):
         return self.template()
 
     def setup(self):
-        return self.portal.bika_setup
+        return self.portal.setup
