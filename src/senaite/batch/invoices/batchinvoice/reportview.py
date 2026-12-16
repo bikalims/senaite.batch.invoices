@@ -13,6 +13,7 @@ from zope.i18n.locales import locales
 from bika.lims import api
 from bika.lims.idserver import generateUniqueId
 from senaite.impress import logger
+from senaite.impress.decorators import returns_super_model
 from senaite.impress.analysisrequest.reportview import ReportView
 from senaite.impress.analysisrequest.reportview import MultiReportView as MRV
 
@@ -40,7 +41,16 @@ MULTI_TEMPLATE = Template("""<!-- Multi Report -->
 """)
 
 
-class BatchInvoiceReportView(ReportView):
+class InvoiceSetupMixin(object):
+    """Expose DX Setup to invoice templates through the Impress model API."""
+
+    @property
+    @returns_super_model
+    def setup(self):
+        return api.get_senaite_setup()
+
+
+class BatchInvoiceReportView(InvoiceSetupMixin, ReportView):
     """View for Single Reports
     """
 
@@ -56,7 +66,7 @@ class BatchInvoiceReportView(ReportView):
         return SINGLE_TEMPLATE.safe_substitute(context, template=template)
 
 
-class MultiReportView(MRV):
+class MultiReportView(InvoiceSetupMixin, MRV):
     """View for Multi Reports
     """
     JS_TEMPLATE = PT("templates/js.pt")
@@ -104,16 +114,16 @@ class MultiReportView(MRV):
         try:
             ac_style = registry["senaite.coa_logo_accredition_styles"]
         except (AttributeError, KeyError):
-            styles["ac_styles"] = "max-height:68px;"
-        css = map(lambda ac_style: "{}:{};".format(*ac_style), ac_style.items())
+            ac_style = {"max-height": "68px"}
+        css = ["{}:{};".format(*item) for item in ac_style.items()]
         css.append("max-width:200px;")
         styles["ac_styles"] = " ".join(css)
 
         try:
             logo_style = registry["senaite.coa_logo_styles"]
         except (AttributeError, KeyError):
-            styles["logo_styles"] = "height:15px;"
-        css = map(lambda logo_style: "{}:{};".format(*logo_style), logo_style.items())
+            logo_style = {"height": "15px"}
+        css = ["{}:{};".format(*item) for item in logo_style.items()]
         styles["logo_styles"] = " ".join(css)
         return styles
 
@@ -211,8 +221,9 @@ class MultiReportView(MRV):
         invoice_data["batch_data"] = ordered_batch_data
         invoice_data["membership_discount"] = ""
         invoice_data["f_membership_discount"] = ""
+        setup = api.get_senaite_setup()
         if discount_amount:
-            membership_discount = self.setup.getMemberDiscount()
+            membership_discount = setup.getMemberDiscount()
             invoice_data["MembershipDiscount_label"] = \
                 "Membership Discount {}%".format(membership_discount)
             invoice_data["membership_discount"] = \
@@ -221,7 +232,7 @@ class MultiReportView(MRV):
                 self.format_price(discount_amount)
         invoice_data["sub_total"] = "{:.2f}".format(total_amount - total_VAT)
         invoice_data["f_sub_total"] = self.format_price(total_amount - total_VAT)
-        invoice_data["VAT_label"] = "{}% VAT".format(self.setup.getVAT())
+        invoice_data["VAT_label"] = "{}% VAT".format(setup.getVAT())
         invoice_data["total_VAT"] = "{:.2f}".format(total_VAT)
         invoice_data["f_total_VAT"] = self.format_price(total_VAT)
 

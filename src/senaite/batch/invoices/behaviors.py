@@ -97,7 +97,7 @@ class LaboratoryBilling(object):
 
 
 def get_invoice_settings():
-    return InvoiceSettings(api.get_senaite_setup())
+    return IInvoiceSettings(api.get_senaite_setup())
 
 
 def invoice_text(value):

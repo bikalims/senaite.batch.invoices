@@ -131,7 +131,10 @@ def add_batchinvoiced_client_index(portal):
 
 
 def remove_batch_invoices_on_setup(portal):
-    setup = api.get_setup()
+    """Only clean up the obsolete container on the Archetypes setup."""
+    setup = portal.get("bika_setup")
+    if setup is None:
+        return
     for s in setup.values():
         if s.portal_type == "BatchInvoices":
             setup._delObject(s.id)

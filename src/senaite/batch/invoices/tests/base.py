@@ -58,7 +58,6 @@ class SimpleTestLayer(PloneSandboxLayer):
         zope.installProduct(app, "senaite.app.listing")
         zope.installProduct(app, "senaite.impress")
         zope.installProduct(app, "senaite.app.spotlight")
-        zope.installProduct(app, "senaite.batch.invoices")
 
     def setUpPloneSite(self, portal):
         super(SimpleTestLayer, self).setUpPloneSite(portal)

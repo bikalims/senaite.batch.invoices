@@ -14,7 +14,7 @@ long_description = '\n\n'.join([
 
 setup(
     name='senaite.batch.invoices',
-    version='1.0.1',
+    version='1.0.2',
     description="Senaite Batch Invoices",
     long_description=long_description,
     # Get more from https://pypi.org/classifiers/

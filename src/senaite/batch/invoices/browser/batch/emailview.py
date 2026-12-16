@@ -25,7 +25,7 @@ from senaite.batch.invoices import _
 from senaite.batch.invoices import logger
 from senaite.batch.invoices.interfaces import IBatchInvoice
 from senaite.batch.invoices.behaviors import get_invoice_settings
-from senaite.batch.invoices.behaviors import LaboratoryBilling
+from senaite.batch.invoices.behaviors import ILaboratoryBilling
 from senaite.batch.invoices.behaviors import invoice_text
 
 
@@ -77,17 +77,17 @@ class EmailView(EV):
     def laboratory(self):
         """Resolve the laboratory without acquiring a request attribute."""
         setup = api.get_senaite_setup()
-        laboratory = setup.get("laboratory")
-        if laboratory is None:
-            laboratory = api.get_bika_setup().get("laboratory")
-        return laboratory
+        return setup.get("laboratory")
 
     def get_laboratory_billing_email(self):
         """Read the DX laboratory billing address."""
         laboratory = self.laboratory
         if laboratory is None:
             return ""
-        return LaboratoryBilling(laboratory).billing_email_address or ""
+        billing = ILaboratoryBilling(laboratory, None)
+        if billing is None:
+            return ""
+        return billing.billing_email_address or ""
 
     def get_recipients_data(self, batches):
         """Recipients data to be used in the template

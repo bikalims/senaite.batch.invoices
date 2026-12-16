@@ -34,3 +34,43 @@ DX settings and laboratory fields are available through their behaviors:
     >>> billing.billing_email_address = u"billing@example.com"
     >>> ILaboratoryBilling(laboratory).billing_email_address
     u'billing@example.com'
+
+The runtime helpers read the same values through the registered behaviors:
+
+    >>> from senaite.batch.invoices.behaviors import get_invoice_settings
+    >>> from senaite.batch.invoices.browser.batch.emailview import EmailView
+    >>> IInvoiceSettings.providedBy(get_invoice_settings())
+    True
+    >>> get_invoice_settings().financials
+    True
+    >>> email = object.__new__(EmailView)
+    >>> email.get_laboratory_billing_email()
+    u'billing@example.com'
+
+Installation adds Batch Invoices to the SENAITE sidebar once:
+
+    >>> from senaite.batch.invoices.setuphandlers import add_sidebar_folder
+    >>> from senaite.core.browser.viewlets.sidebar import SidebarNavigationAPI
+    >>> sidebar = SidebarNavigationAPI(portal, request)
+    >>> folders = sidebar.get_selected_folders()
+    >>> folders[-1] == "batch_invoices"
+    True
+    >>> tree = sidebar._build_tree(portal, 1, (), folders)
+    >>> [item["id"] for item in tree["children"]].count("batch_invoices")
+    1
+
+Preserve custom ordering, including an existing invoice entry:
+
+    >>> portal.setup.setSidebarFolders(("worksheets", "clients"))
+    >>> add_sidebar_folder(portal)
+    >>> add_sidebar_folder(portal)
+    >>> sidebar.get_selected_folders() == ("worksheets", "clients", "batch_invoices")
+    True
+    >>> portal.setup.setSidebarFolders(("batch_invoices", "samples"))
+    >>> add_sidebar_folder(portal)
+    >>> sidebar.get_selected_folders() == ("batch_invoices", "samples")
+    True
+    >>> portal.setup.setSidebarFolders(())
+    >>> add_sidebar_folder(portal)
+    >>> sidebar.get_selected_folders() == ("batch_invoices",)
+    True

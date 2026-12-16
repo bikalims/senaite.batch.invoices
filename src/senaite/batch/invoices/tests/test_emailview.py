@@ -6,6 +6,7 @@ from plone.namedfile.interfaces import IStorage
 from plone.namedfile.storages import BytesStorable
 from zope.component import getGlobalSiteManager
 from zope.interface import alsoProvides
+from senaite.batch.invoices.behaviors import ILaboratoryBilling
 from senaite.batch.invoices.interfaces import IBatchInvoice
 from senaite.batch.invoices.browser.batch.emailview import EmailView
 
@@ -42,6 +43,7 @@ class InvoiceEmailViewTests(unittest.TestCase):
 
     def test_migrated_billing_address(self):
         lab = Stub()
+        alsoProvides(lab, ILaboratoryBilling)
         lab.billing_email_address = "accounts@example.com"
         self.assertEqual(self.make_view(lab).get_laboratory_billing_email(),
                          "accounts@example.com")
