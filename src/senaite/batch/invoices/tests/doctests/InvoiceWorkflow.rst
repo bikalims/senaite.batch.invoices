@@ -8,7 +8,10 @@ all selected UIDs instead of running the generic workflow transition.
     >>> from zope.component import getMultiAdapter
     >>> from senaite.batch.invoices.browser.workflow.batch import WorkflowActionInvoiceAdapter
     >>> portal = self.portal
+    >>> from zope.interface import alsoProvides
+    >>> from senaite.batch.invoices.interfaces import ISenaiteBatchInvoicesLayer
     >>> request = self.request
+    >>> alsoProvides(request, ISenaiteBatchInvoicesLayer)
     >>> adapter = getMultiAdapter((portal.batches, request),
     ...     IWorkflowActionAdapter, name="workflow_action_invoice")
     >>> isinstance(adapter, WorkflowActionInvoiceAdapter)

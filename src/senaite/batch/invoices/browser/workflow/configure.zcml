@@ -9,7 +9,7 @@
   <adapter
     name="workflow_action_invoice"
     for="bika.lims.interfaces.IBatchFolder
-         zope.publisher.interfaces.browser.IBrowserRequest"
+         senaite.batch.invoices.interfaces.ISenaiteBatchInvoicesLayer"
     factory=".batch.WorkflowActionInvoiceAdapter"
     provides="bika.lims.interfaces.IWorkflowActionAdapter"
     permission="zope.Public" />
@@ -17,7 +17,7 @@
   <adapter
     name="workflow_action_invoice"
     for="bika.lims.interfaces.IClient
-         zope.publisher.interfaces.browser.IBrowserRequest"
+         senaite.batch.invoices.interfaces.ISenaiteBatchInvoicesLayer"
     factory=".batch.WorkflowActionInvoiceAdapter"
     provides="bika.lims.interfaces.IWorkflowActionAdapter"
     permission="zope.Public" />
@@ -25,7 +25,7 @@
   <adapter
     name="workflow_action_invoice"
     for="bika.lims.interfaces.IBatch
-         zope.publisher.interfaces.browser.IBrowserRequest"
+         senaite.batch.invoices.interfaces.ISenaiteBatchInvoicesLayer"
     factory=".batch.WorkflowActionInvoiceAdapter"
     provides="bika.lims.interfaces.IWorkflowActionAdapter"
     permission="zope.Public" />

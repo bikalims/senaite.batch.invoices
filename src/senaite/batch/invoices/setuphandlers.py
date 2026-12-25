@@ -57,6 +57,7 @@ def post_install(portal_setup):
 
     add_dexterity_setup_items(portal)
     add_sidebar_folder(portal)
+    restore_invoice_transition(portal)
     setup_catalogs(portal)
     setup_id_formatting(portal)
     allow_batch_invoices_on_batch(portal)
@@ -74,8 +75,61 @@ def add_sidebar_folder(portal):
 
 
 def uninstall(context):
-    """Uninstall script"""
-    # Do something at the end of the uninstallation of this package.
+    """Remove navigation and creation options, retaining invoice records."""
+    portal = context.aq_parent
+    disable_invoice_transition(portal)
+    setup = portal.setup
+    folders = setup.getSidebarFolders()
+    if "batch_invoices" in folders:
+        setup.setSidebarFolders(tuple(
+            key for key in folders if key != "batch_invoices"))
+
+    for name in ("Client", "Batch"):
+        fti = portal.portal_types.get(name)
+        if fti is None:
+            continue
+        ids = ("batch_invoices", "invoice") if name == "Batch" else (
+            "batch_invoices",)
+        indices = [i for i, action in enumerate(fti.listActions())
+                   if action.id in ids]
+        if indices:
+            fti.deleteActions(selections=indices)
+        if name == "Batch" and "BatchInvoice" in fti.allowed_content_types:
+            fti.allowed_content_types = [
+                t for t in fti.allowed_content_types if t != "BatchInvoice"]
+
+
+def invoice_workflow_states(portal):
+    """Only target the legacy Batch Invoice transition."""
+    workflow = portal.portal_workflow.getWorkflowById("senaite_batch_workflow")
+    if workflow is None:
+        return ()
+    transition = workflow.transitions.get("invoice")
+    if transition is None or transition.new_state_id != "invoiced":
+        return ()
+    return workflow.states.values()
+
+
+def disable_invoice_transition(portal):
+    """Detach legacy Invoice exits without invalidating invoiced batches."""
+    for state in invoice_workflow_states(portal):
+        exits = state.transitions
+        if "invoice" in exits:
+            state._batch_invoice_position = exits.index("invoice")
+            state.transitions = tuple(t for t in exits if t != "invoice")
+
+
+def restore_invoice_transition(portal):
+    """Restore only exits previously disabled by this add-on."""
+    for state in invoice_workflow_states(portal):
+        position = getattr(state, "_batch_invoice_position", None)
+        if position is None:
+            continue
+        exits = list(state.transitions)
+        if "invoice" not in exits:
+            exits.insert(position, "invoice")
+            state.transitions = tuple(exits)
+        del state._batch_invoice_position
 
 
 def setup_catalogs(portal):
